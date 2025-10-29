@@ -80,14 +80,31 @@ if arquivo_carregado is not None:
         # Gráficos
         st.subheader("Visualização de Despesas")
         
-        # Gráfico de barras de despesas por categoria
-        fig_bar = px.bar(df_filtrado.groupby('Categoria')['Valor'].sum().reset_index(), 
-                         x='Categoria', y='Valor', title='Despesas por Categoria')
-        st.plotly_chart(fig_bar, use_container_width=True)
+        col1, col2 = st.columns(2)
 
-        # Gráfico de pizza da distribuição de despesas
-        fig_pie = px.pie(df_filtrado, names='Categoria', values='Valor', title='Distribuição de Despesas por Categoria')
-        st.plotly_chart(fig_pie, use_container_width=True)
+        with col1:
+            # Gráfico de barras de despesas por categoria
+            df_bar = df_filtrado.groupby('Categoria')['Valor'].sum().reset_index().sort_values(by='Valor', ascending=False)
+            fig_bar = px.bar(df_bar, 
+                             x='Categoria', y='Valor', title='Despesas por Categoria',
+                             template='plotly_dark', text_auto='.2s')
+            fig_bar.update_traces(textfont_size=12, textangle=0, textposition="outside", cliponaxis=False)
+            st.plotly_chart(fig_bar, use_container_width=True)
+
+        with col2:
+            # Gráfico de pizza da distribuição de despesas
+            fig_pie = px.pie(df_filtrado, names='Categoria', values='Valor', title='Distribuição de Despesas por Categoria',
+                             template='plotly_dark')
+            fig_pie.update_traces(textposition='inside', textinfo='percent+label')
+            st.plotly_chart(fig_pie, use_container_width=True)
+
+        # Gráfico de linha da evolução das despesas
+        st.subheader("Evolução das Despesas ao Longo do Tempo")
+        df_line = df.groupby('Mês')['Valor'].sum().reset_index() # Usar df e não df_filtrado para mostrar a evolução completa
+        fig_line = px.line(df_line, x='Mês', y='Valor', title='Evolução das Despesas Mensais',
+                           template='plotly_dark', markers=True)
+        fig_line.update_traces(marker=dict(size=8))
+        st.plotly_chart(fig_line, use_container_width=True)
 
         # Despesas recorrentes
         st.subheader("Despesas Recorrentes")
